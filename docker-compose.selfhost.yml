@@ -12,7 +12,7 @@
 
 # --- excalidash-mcp deploy note (plan §7, task T9) ------------------------
 # Option A APPLIED: `backend` now builds from this repo's source
-# (context: ./backend, dockerfile: Dockerfile) instead of pulling the pinned
+# (context: ., dockerfile: backend/Dockerfile) instead of pulling the pinned
 # upstream image, so backend/src/middleware/auth.ts's additive
 # shared/duplicate/history/restore route reachability (still under the
 # existing drawings:read/drawings:write scopes — no new scope, see plan
@@ -28,8 +28,9 @@
 services:
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      # v0.7.0's backend Dockerfile copies backend/... paths, so build from the repo root.
+      context: .
+      dockerfile: backend/Dockerfile
     restart: unless-stopped
     # Init process (PID 1) reaps zombies and forwards SIGTERM so graceful shutdown runs.
     init: true
