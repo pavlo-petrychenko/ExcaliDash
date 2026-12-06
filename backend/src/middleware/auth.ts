@@ -124,6 +124,31 @@ const getApiKeyRouteResource = (
     ) {
       return "drawings";
     }
+    if (
+      segments.length === 2 &&
+      segments[1] === "shared" &&
+      ["GET", "HEAD"].includes(method)
+    ) {
+      return "drawings";
+    }
+    if (segments.length === 3 && segments[2] === "duplicate" && method === "POST") {
+      return "drawings";
+    }
+    if (
+      (segments.length === 3 || segments.length === 4) &&
+      segments[2] === "history" &&
+      ["GET", "HEAD"].includes(method)
+    ) {
+      return "drawings";
+    }
+    if (
+      segments.length === 5 &&
+      segments[2] === "history" &&
+      segments[4] === "restore" &&
+      method === "POST"
+    ) {
+      return "drawings";
+    }
     return null;
   }
   if (segments[0] === "collections") {
