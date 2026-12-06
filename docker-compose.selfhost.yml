@@ -1,12 +1,12 @@
 # ExcaliDash — self-hosted Excalidraw dashboard/library.
 # Deployed via Coolify (build_pack=dockercompose) at https://excalidraw.pavlop.dev,
-# behind the Cloudflare tunnel + Cloudflare Access (3-email policy).
+# reachable only from the home LAN and over WireGuard (no public route).
 #
 #   frontend (nginx)  ── the ONLY publicly-exposed service (Coolify assigns the FQDN) ──
 #       serves the SPA and proxies /api/ + /socket.io/ to backend:8000 (BACKEND_URL).
 #   backend (Node/Prisma)  ── internal ── drawings + users + collab, SQLite in a volume.
 #
-# Auth: local email/password (AUTH_MODE=local). Cloudflare Access is the outer gate.
+# Auth: local email/password (AUTH_MODE=local).
 # JWT_SECRET / CSRF_SECRET are intentionally unset: the backend auto-generates and
 # persists them in the SQLite volume (fine for this single-instance deploy).
 
@@ -31,12 +31,15 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     restart: unless-stopped
+    # Init process (PID 1) reaps zombies and forwards SIGTERM so graceful shutdown runs.
+    init: true
     environment:
       - DATABASE_PROVIDER=sqlite
       - DATABASE_URL=file:/app/prisma/dev.db
       - PORT=8000
       - NODE_ENV=production
       - AUTH_MODE=local
+      - FILE_UPLOAD_MAX_MB=100
       # All traffic arrives through Traefik -> frontend nginx (both trusted),
       # which forward X-Forwarded-Proto=https, so secure cookies work.
       - TRUST_PROXY=true
@@ -62,6 +65,8 @@ services:
     restart: unless-stopped
     environment:
       - BACKEND_URL=backend:8000
+    # nginx listens on 80 and 8080 (upstream v0.7.0 kept 80 for upgrade compatibility);
+    # Coolify's domain targets 80.
     expose:
       - "80"
     depends_on:
